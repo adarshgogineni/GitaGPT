@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 from datetime import datetime
-from typing import List, Optional
+from typing import List, Optional, Dict, Any
 
 # Message Schemas
 class MessageBase(BaseModel):
@@ -42,9 +42,18 @@ class QuestionRequest(BaseModel):
     conversation_id: Optional[int] = None  # If None, creates new conversation
     max_context: int = 3
 
+class SourceMetadata(BaseModel):
+    chapter: Optional[str] = None
+    verse: Optional[str] = None
+
+class Source(BaseModel):
+    text: str
+    metadata: Optional[SourceMetadata] = None
+
 class QuestionResponse(BaseModel):
     question: str
     answer: str
-    context_chunks: List[str]
+    context_chunks: List[str]  # Keep for backwards compatibility
+    sources: List[Source]  # New field for frontend
     conversation_id: int
     message_id: int

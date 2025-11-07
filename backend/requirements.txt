@@ -8,6 +8,8 @@ openai>=0.27.8
 langchain>=0.0.346
 tqdm>=4.66.1  # For progress bars
 python-dotenv>=1.0.0  # For environment variables
+slowapi==0.1.9  # Rate limiting
+pydantic-settings>=2.0.0  # Settings management
 
 # Database
 sqlalchemy>=2.0.0

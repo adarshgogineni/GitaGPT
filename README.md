@@ -9,13 +9,22 @@ An intelligent chatbot powered by RAG (Retrieval-Augmented Generation) that answ
 
 ## Features
 
-- **Beautiful Book Opening Animation** - 3D animated book flip with Framer Motion
-- **Intelligent Q&A** - RAG-based system using ChromaDB and OpenAI GPT-3.5
-- **Conversation History** - Persistent storage of all conversations and messages
-- **Modern UI** - Built with Next.js 16, React 19, and Tailwind CSS 4
-- **Vector Search** - Semantic search using sentence transformers
-- **Docker Support** - Easy deployment with Docker Compose
-- **Responsive Design** - Works on desktop, tablet, and mobile devices
+### Core Features
+- 🤖 **Intelligent Q&A** - RAG-based system using ChromaDB and OpenAI GPT-3.5
+- 📚 **Source Citations** - See which Bhagavad Gita passages were used to generate each answer
+- 💡 **Example Questions** - Curated questions to help users explore the Gita
+- 💬 **Conversation History** - Persistent storage of all conversations and messages
+- 🎨 **Beautiful Book Animation** - 3D animated book flip with Framer Motion
+- 📱 **Responsive Design** - Works on desktop, tablet, and mobile devices
+
+### Production Features
+- 🔒 **Rate Limiting** - 10 requests/minute per IP to prevent abuse
+- 🛡️ **Secure API Key Management** - Environment-based configuration with Pydantic
+- ⚠️ **Error Handling** - Structured logging with unique error IDs
+- 🏥 **Health Checks** - Liveness (`/health`) and readiness (`/health/ready`) endpoints
+- 🔍 **Vector Search** - Semantic search using sentence transformers (all-MiniLM-L6-v2)
+- 🐳 **Docker Support** - Easy deployment with Docker Compose
+- 🚀 **Railway-Ready** - Optimized for Railway deployment (free tier)
 
 ## Tech Stack
 
@@ -188,9 +197,15 @@ When the backend is running, visit:
 
 ### Backend (.env)
 ```bash
-OPENAI_API_KEY=your_openai_api_key_here
+# Required
+OPENAI_API_KEY=sk-proj-your-actual-key-here
+
+# Optional (with defaults)
 LLM_PROVIDER=openai
-DATABASE_PATH=data/chat_history.db
+ENVIRONMENT=development
+API_RATE_LIMIT=10/minute
+CORS_ORIGINS=http://localhost:3000,http://localhost:8000
+DATABASE_URL=sqlite:///./gitagpt.db
 CHROMA_PERSIST_DIR=chroma_db
 FORCE_REBUILD_INDEX=false
 ```
@@ -199,6 +214,8 @@ FORCE_REBUILD_INDEX=false
 ```bash
 NEXT_PUBLIC_API_URL=http://localhost:8000
 ```
+
+See `.env.example` files for complete templates.
 
 ## Development
 
@@ -257,6 +274,38 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 - Error handling with user-friendly messages
 - Suggested questions for new users
 - Mobile-responsive design
+
+## Deployment
+
+### Production Deployment (Railway)
+
+This project is optimized for Railway deployment on the free tier ($1-5/month).
+
+```bash
+# 1. Push code to GitHub
+git push origin main
+
+# 2. Follow deployment guide
+See DEPLOYMENT.md for complete Railway setup instructions
+```
+
+**Key Features for Production:**
+- ✅ No cold starts on Railway free tier
+- ✅ Health checks for reliable deployments
+- ✅ Rate limiting to control costs
+- ✅ Structured logging for debugging
+- ✅ Secure API key management
+
+**Cost Estimate**: $1-5/month total
+- Railway: $1-3/month (after $5 free credits)
+- OpenAI API: $0-5/month (rate-limited)
+
+**Documentation:**
+- 📖 [DEPLOYMENT.md](DEPLOYMENT.md) - Complete deployment guide
+- 📖 [TESTING.md](TESTING.md) - Testing checklist and scripts
+- 📖 [INTERVIEW_NOTES.md](INTERVIEW_NOTES.md) - Technical talking points
+
+---
 
 ## Troubleshooting
 

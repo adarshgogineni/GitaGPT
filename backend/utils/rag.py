@@ -108,13 +108,18 @@ class VectorDB:
         return results['documents'][0] if results['documents'] else []
 
 class AnswerGenerator:
-    def __init__(self):
-        # Get provider and strip any inline comments
-        provider_raw = os.getenv("LLM_PROVIDER", "openai")
-        self.llm_provider = provider_raw.split('#')[0].strip().strip('"').strip("'")
+    def __init__(self, api_key: str = None, provider: str = None):
+        # Use provided parameters or fall back to environment variables
+        if provider is not None:
+            self.llm_provider = provider.strip()
+        else:
+            provider_raw = os.getenv("LLM_PROVIDER", "openai")
+            self.llm_provider = provider_raw.split('#')[0].strip().strip('"').strip("'")
 
-        # Get API key and strip any quotes that might be in .env
-        self.openai_key = os.getenv("OPENAI_API_KEY", "").strip().strip('"').strip("'")
+        if api_key is not None:
+            self.openai_key = api_key.strip()
+        else:
+            self.openai_key = os.getenv("OPENAI_API_KEY", "").strip().strip('"').strip("'")
 
         # Debug output
         if self.llm_provider == "openai":

@@ -3,11 +3,22 @@
 import { useState, useRef, useEffect } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { Send, Loader2 } from 'lucide-react';
+import ExampleQuestions from './ExampleQuestions';
+import SourceCitation from './SourceCitation';
+
+interface Source {
+  text: string;
+  metadata?: {
+    chapter?: string;
+    verse?: string;
+  };
+}
 
 interface Message {
   id: number;
   question: string;
   answer: string;
+  sources?: Source[];
   timestamp: Date;
 }
 
@@ -16,6 +27,7 @@ export default function ChatInterface() {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [conversationId, setConversationId] = useState<number | null>(null);
+  const [showExamples, setShowExamples] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -26,13 +38,19 @@ export default function ChatInterface() {
     scrollToBottom();
   }, [messages]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!input.trim() || isLoading) return;
+  const handleExampleClick = (question: string) => {
+    setInput(question);
+    setShowExamples(false);
+    // Auto-submit the question
+    handleSubmitWithQuestion(question);
+  };
 
-    const question = input.trim();
+  const handleSubmitWithQuestion = async (question: string) => {
+    if (!question.trim() || isLoading) return;
+
     setInput('');
     setIsLoading(true);
+    setShowExamples(false);
 
     try {
       const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
@@ -60,6 +78,7 @@ export default function ChatInterface() {
           id: data.message_id,
           question: data.question,
           answer: data.answer,
+          sources: data.sources || [],
           timestamp: new Date(),
         },
       ]);
@@ -83,6 +102,14 @@ export default function ChatInterface() {
     }
   };
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!input.trim() || isLoading) return;
+
+    const question = input.trim();
+    await handleSubmitWithQuestion(question);
+  };
+
   return (
     <div className="flex flex-col h-screen bg-gray-50">
       {/* Header */}
@@ -95,27 +122,12 @@ export default function ChatInterface() {
       {/* Messages Container */}
       <div className="flex-1 overflow-y-auto p-6 space-y-6">
         <div className="max-w-4xl mx-auto">
-          {messages.length === 0 && (
+          {messages.length === 0 && showExamples && (
             <div className="text-center py-12">
-              <p className="text-gray-600 mb-8">
+              <p className="text-gray-600 mb-8 text-lg">
                 Ask questions about the Bhagavad Gita
               </p>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-2xl mx-auto">
-                {[
-                  'What is dharma?',
-                  'What does Krishna teach about duty?',
-                  'How can I find inner peace?',
-                  'What is the path to self-realization?',
-                ].map((suggestion) => (
-                  <button
-                    key={suggestion}
-                    onClick={() => setInput(suggestion)}
-                    className="p-3 bg-white hover:bg-gray-100 rounded-lg border border-gray-200 hover:border-gray-300 transition-colors text-left text-gray-700 text-sm"
-                  >
-                    {suggestion}
-                  </button>
-                ))}
-              </div>
+              <ExampleQuestions onQuestionClick={handleExampleClick} />
             </div>
           )}
 
@@ -138,6 +150,9 @@ export default function ChatInterface() {
                     <p className="text-xs text-gray-500 mt-2">
                       {message.timestamp.toLocaleTimeString()}
                     </p>
+                    {message.sources && message.sources.length > 0 && (
+                      <SourceCitation sources={message.sources} />
+                    )}
                   </div>
                 </div>
               </div>
