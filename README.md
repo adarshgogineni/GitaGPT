@@ -305,3 +305,7 @@ For questions or feedback, please open an issue on GitHub.
 ---
 
 Built with dedication to making ancient wisdom accessible through modern technology. 🕉️
+
+## Forge acceptance test
+
+This section is a test of the Forge PR tools. It is harmless and will be closed unmerged.
