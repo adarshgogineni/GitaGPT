@@ -309,3 +309,4 @@ Built with dedication to making ancient wisdom accessible through modern technol
 ## Forge acceptance test
 
 This section is a test of the Forge PR tools. It is harmless and will be closed unmerged.
+Second line, added on the stacked branch B.
